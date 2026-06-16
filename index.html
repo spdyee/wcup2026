@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA ワールドカップ 2026</title>
+<style>
+:root {
+  --bg: #080d18;
+  --panel: #0f1624;
+  --panel2: #131b2e;
+  --border: #1c2d4a;
+  --accent: #c9a227;
+  --blue: #2563eb;
+  --text: #dde3f0;
+  --muted: #7a8baa;
+  --green: #16a34a;
+  --adv: rgba(37,99,235,.15);
+  --adv3: rgba(22,163,74,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+header{background:linear-gradient(90deg,#050812,#0d1428);border-bottom:2px solid var(--accent);padding:10px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+header h1{font-size:1.25rem;font-weight:800;color:var(--accent);letter-spacing:.03em;white-space:nowrap}
+header span{color:var(--muted);font-size:.8rem}
+
+/* ── Nav ── */
+nav{background:var(--panel);border-bottom:1px solid var(--border);padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;position:sticky;top:53px;z-index:99}
+nav::-webkit-scrollbar{display:none}
+nav button{flex-shrink:0;padding:9px 13px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.82rem;font-weight:500;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap}
+nav button:hover{color:var(--text)}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+nav .nav-sep{width:1px;background:var(--border);margin:6px 4px;flex-shrink:0}
+
+/* ── Main ── */
+main{max-width:1400px;margin:0 auto;padding:16px}
+.view{display:none}
+.view.active{display:block}
+
+/* ── Group Layout ── */
+.group-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.group-layout{grid-template-columns:1fr}}
+
+/* ── Panel ── */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.panel-hd{padding:10px 14px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border);font-size:.82rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+
+/* ── Match List ── */
+.match-list{padding:6px}
+.match-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:7px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:background .15s}
+.match-row:hover{background:rgba(255,255,255,.04);border-color:var(--border)}
+.match-row .md-badge{grid-column:1/-1;font-size:.7rem;color:var(--muted);padding:6px 2px 2px;text-transform:uppercase;letter-spacing:.05em}
+.match-row .md-badge:first-child{padding-top:2px}
+.team-home{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:.82rem;text-align:right}
+.team-away{display:flex;align-items:center;gap:5px;font-size:.82rem}
+.score-area{display:flex;align-items:center;gap:3px;justify-content:center;min-width:70px}
+.score-box{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:4px;width:26px;text-align:center;font-size:.95rem;font-weight:700;padding:2px 0}
+.score-dash{color:var(--muted);font-size:.8rem}
+.score-empty{color:var(--muted);font-size:.72rem;text-align:center;width:70px}
+.flag{font-size:1rem}
+.match-date{font-size:.7rem;color:var(--muted);margin-top:1px}
+
+/* ── Standings ── */
+.standings{width:100%;border-collapse:collapse;font-size:.8rem}
+.standings th{padding:7px 8px;color:var(--muted);font-weight:600;font-size:.68rem;text-transform:uppercase;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+.standings th:first-child,.standings th:nth-child(2){text-align:left}
+.standings td{padding:7px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.03)}
+.standings td:first-child{text-align:left;width:24px;color:var(--muted)}
+.standings td:nth-child(2){text-align:left}
+.standings tr:last-child td{border-bottom:none}
+.standings tr.adv td{background:var(--adv)}
+.standings tr.adv3 td{background:var(--adv3)}
+.standings .pts{font-weight:700;color:var(--accent)}
+.team-cell{display:flex;align-items:center;gap:6px}
+.adv-mark{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:2px;vertical-align:middle}
+.adv3-mark{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:2px;vertical-align:middle}
+
+/* ── Third Place ── */
+.third-wrap{max-width:820px}
+.third-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.third-table th{padding:9px 12px;color:var(--muted);font-weight:600;font-size:.7rem;text-transform:uppercase;border-bottom:1px solid var(--border);text-align:center}
+.third-table th:nth-child(2){text-align:left}
+.third-table td{padding:9px 12px;text-align:center;border-bottom:1px solid rgba(255,255,255,.04)}
+.third-table td:nth-child(2){text-align:left}
+.third-table tr:last-child td{border-bottom:none}
+.third-table tr.adv-row td{background:var(--adv)}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:700}
+.badge-adv{background:rgba(37,99,235,.25);color:#93c5fd}
+.badge-out{background:rgba(100,116,139,.15);color:#64748b}
+.badge-grp{background:rgba(201,162,39,.15);color:var(--accent);font-size:.7rem}
+.third-note{font-size:.75rem;color:var(--muted);margin-top:12px;padding:10px 14px;background:rgba(255,255,255,.03);border-radius:6px;border-left:3px solid var(--blue)}
+
+/* ── Bracket ── */
+.bracket-scroll{overflow-x:auto;padding-bottom:20px}
+.bracket-grid{display:flex;gap:0;min-width:1100px}
+.bround{flex:1;min-width:0;display:flex;flex-direction:column}
+.bround-label{text-align:center;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 4px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);border-right:1px solid var(--border);margin-bottom:0}
+.bround-body{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:8px 4px;border-right:1px solid var(--border)}
+.bround:last-child .bround-label,.bround:last-child .bround-body{border-right:none}
+.bmatch{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin:4px 2px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.bmatch:hover{border-color:#2d4a7a}
+.bmatch-info{font-size:.65rem;color:var(--muted);padding:3px 7px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.bteam{display:flex;align-items:center;gap:5px;padding:5px 7px;font-size:.76rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.bteam:last-child{border-bottom:none}
+.bteam.winner{background:rgba(201,162,39,.1);color:var(--accent);font-weight:700}
+.bteam.tbd{color:var(--muted);font-style:italic}
+.bteam .bs{margin-left:auto;font-weight:700;font-size:.85rem}
+.bteam .bf{font-size:.9rem}
+.b3rd-match{margin-top:16px;border-top:1px dashed var(--border);padding-top:8px}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:24px;width:340px;max-width:calc(100vw - 32px)}
+.modal h3{margin-bottom:4px;font-size:1rem;color:var(--accent)}
+.modal .modal-sub{font-size:.75rem;color:var(--muted);margin-bottom:18px}
+.modal-scoreline{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:16px}
+.modal-team{text-align:center;flex:1}
+.modal-team-name{font-size:.82rem;margin-top:4px;color:var(--muted)}
+.modal-score-input{width:64px;height:48px;font-size:1.5rem;font-weight:700;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none}
+.modal-score-input:focus{border-color:var(--blue)}
+.modal-vsep{font-size:1.3rem;color:var(--muted)}
+.modal-pk{display:none;margin-bottom:14px;background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.3);border-radius:6px;padding:10px 12px;font-size:.8rem}
+.modal-pk.visible{display:block}
+.modal-pk label{display:block;margin-bottom:6px;color:var(--muted);font-size:.75rem}
+.pk-options{display:flex;gap:8px}
+.pk-btn{flex:1;padding:6px;border:1px solid var(--border);border-radius:4px;background:none;color:var(--text);cursor:pointer;font-size:.8rem}
+.pk-btn.selected{background:var(--blue);border-color:var(--blue);font-weight:700}
+.modal-actions{display:flex;gap:8px;margin-top:4px}
+.btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-size:.82rem;font-weight:600;transition:opacity .15s}
+.btn:hover{opacity:.85}
+.btn-save{background:var(--accent);color:#000;flex:1}
+.btn-clear{background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid rgba(220,38,38,.3)}
+.btn-cancel{background:rgba(255,255,255,.07);color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚽ FIFA ワールドカップ 2026</h1>
+  <span>June 11 – July 19, 2026 · USA / Canada / Mexico</span>
+</header>
+
+<nav id="main-nav">
+  <button onclick="showGroup('A')" class="active" data-tab="A">A</button>
+  <button onclick="showGroup('B')" data-tab="B">B</button>
+  <button onclick="showGroup('C')" data-tab="C">C</button>
+  <button onclick="showGroup('D')" data-tab="D">D</button>
+  <button onclick="showGroup('E')" data-tab="E">E</button>
+  <button onclick="showGroup('F')" data-tab="F">F</button>
+  <button onclick="showGroup('G')" data-tab="G">G</button>
+  <button onclick="showGroup('H')" data-tab="H">H</button>
+  <button onclick="showGroup('I')" data-tab="I">I</button>
+  <button onclick="showGroup('J')" data-tab="J">J</button>
+  <button onclick="showGroup('K')" data-tab="K">K</button>
+  <button onclick="showGroup('L')" data-tab="L">L</button>
+  <div class="nav-sep"></div>
+  <button onclick="showView('third')" data-tab="third">3位チーム</button>
+  <button onclick="showView('bracket')" data-tab="bracket">トーナメント</button>
+</nav>
+
+<main>
+  <div id="view-group" class="view active">
+    <div class="group-layout">
+      <div class="panel">
+        <div class="panel-hd" id="group-match-hd">グループ A — 試合結果</div>
+        <div class="match-list" id="group-matches"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd" id="group-standing-hd">グループ A — 順位表</div>
+        <div style="overflow:auto">
+          <table class="standings" id="group-standings">
+            <thead><tr>
+              <th>#</th><th>チーム</th><th>試</th><th>勝</th><th>分</th><th>負</th>
+              <th>得点</th><th>失点</th><th>得失</th><th>勝点</th>
+            </tr></thead>
+            <tbody id="standings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-third" class="view">
+    <div class="panel third-wrap">
+      <div class="panel-hd">3位チーム 比較順位表</div>
+      <div style="overflow:auto">
+        <table class="third-table">
+          <thead><tr>
+            <th>#</th><th>チーム</th><th>G</th>
+            <th>試</th><th>勝</th><th>分</th><th>負</th>
+            <th>得点</th><th>失点</th><th>得失</th><th>勝点</th><th>状況</th>
+          </tr></thead>
+          <tbody id="third-body"></tbody>
+        </table>
+      </div>
+      <p class="third-note">上位8チームが決勝トーナメントへ進出。同点の場合：勝点→得失点差→総得点→フェアプレー→抽選。</p>
+    </div>
+  </div>
+
+  <div id="view-bracket" class="view">
+    <div class="panel">
+      <div class="panel-hd">決勝トーナメント</div>
+      <div class="bracket-scroll">
+        <div class="bracket-grid" id="bracket-grid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Score Input Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">スコア入力</h3>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-scoreline">
+      <div class="modal-team">
+        <div class="flag" id="modal-home-flag" style="font-size:2rem"></div>
+        <div class="modal-team-name" id="modal-home-name"></div>
+      </div>
+      <input type="number" id="modal-score-h" class="modal-score-input" min="0" max="30" placeholder="–">
+      <span class="modal-vsep">–</span>
+      <input type="number" id="modal-score-a" class="modal-score-input" min="0" max="30" placeholder="–">
+      <div class="modal-team">
+        <div class="flag" id="modal-away-flag" style="font-size:2rem"></div>
+        <div class="modal-team-name" id="modal-away-name"></div>
+      </div>
+    </div>
+    <div class="modal-pk" id="modal-pk">
+      <label>PK戦の勝者</label>
+      <div class="pk-options">
+        <button class="pk-btn" id="pk-home" onclick="selectPK('h')"></button>
+        <button class="pk-btn" id="pk-away" onclick="selectPK('a')"></button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-save" onclick="saveModal()">保存</button>
+      <button class="btn btn-clear" onclick="clearModal()">クリア</button>
+      <button class="btn btn-cancel" onclick="closeModal()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────────
+const FLAGS = {
+  'Mexico':'🇲🇽','South Korea':'🇰🇷','Czechia':'🇨🇿','South Africa':'🇿🇦',
+  'Switzerland':'🇨🇭','Canada':'🇨🇦','Qatar':'🇶🇦','Bosnia-Herz.':'🇧🇦',
+  'Scotland':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','Brazil':'🇧🇷','Morocco':'🇲🇦','Haiti':'🇭🇹',
+  'USA':'🇺🇸','Australia':'🇦🇺','Türkiye':'🇹🇷','Paraguay':'🇵🇾',
+  'Germany':'🇩🇪','Ivory Coast':'🇨🇮','Ecuador':'🇪🇨','Curaçao':'🇨🇼',
+  'Sweden':'🇸🇪','Japan':'🇯🇵','Netherlands':'🇳🇱','Tunisia':'🇹🇳',
+  'Belgium':'🇧🇪','Egypt':'🇪🇬','Iran':'🇮🇷','New Zealand':'🇳🇿',
+  'Spain':'🇪🇸','Saudi Arabia':'🇸🇦','Uruguay':'🇺🇾','Cape Verde':'🇨🇻',
+  'France':'🇫🇷','Senegal':'🇸🇳','Iraq':'🇮🇶','Norway':'🇳🇴',
+  'Argentina':'🇦🇷','Algeria':'🇩🇿','Austria':'🇦🇹','Jordan':'🇯🇴',
+  'Portugal':'🇵🇹','DR Congo':'🇨🇩','Uzbekistan':'🇺🇿','Colombia':'🇨🇴',
+  'England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','Croatia':'🇭🇷','Ghana':'🇬🇭','Panama':'🇵🇦',
+};
+
+const GROUPS = {
+  A:['Mexico','South Korea','Czechia','South Africa'],
+  B:['Switzerland','Canada','Qatar','Bosnia-Herz.'],
+  C:['Scotland','Brazil','Morocco','Haiti'],
+  D:['USA','Australia','Türkiye','Paraguay'],
+  E:['Germany','Ivory Coast','Ecuador','Curaçao'],
+  F:['Sweden','Japan','Netherlands','Tunisia'],
+  G:['Belgium','Egypt','Iran','New Zealand'],
+  H:['Spain','Saudi Arabia','Uruguay','Cape Verde'],
+  I:['France','Senegal','Iraq','Norway'],
+  J:['Argentina','Algeria','Austria','Jordan'],
+  K:['Portugal','DR Congo','Uzbekistan','Colombia'],
+  L:['England','Croatia','Ghana','Panama'],
+};
+
+// id, group, matchday, home, away, date, venue
+const GS = [
+  // Group A
+  {id:'A1',g:'A',md:1,h:'Mexico',a:'South Africa',date:'6/11',venue:'Mexico City'},
+  {id:'A2',g:'A',md:1,h:'South Korea',a:'Czechia',date:'6/11',venue:'Guadalajara'},
+  {id:'A3',g:'A',md:2,h:'Czechia',a:'South Africa',date:'6/18',venue:'Atlanta'},
+  {id:'A4',g:'A',md:2,h:'Mexico',a:'South Korea',date:'6/18',venue:'Guadalajara'},
+  {id:'A5',g:'A',md:3,h:'Czechia',a:'Mexico',date:'6/24',venue:'Mexico City'},
+  {id:'A6',g:'A',md:3,h:'South Africa',a:'South Korea',date:'6/24',venue:'Monterrey'},
+  // Group B
+  {id:'B1',g:'B',md:1,h:'Canada',a:'Bosnia-Herz.',date:'6/12',venue:'Toronto'},
+  {id:'B2',g:'B',md:1,h:'Qatar',a:'Switzerland',date:'6/12',venue:'San Francisco'},
+  {id:'B3',g:'B',md:2,h:'Switzerland',a:'Bosnia-Herz.',date:'6/18',venue:'Los Angeles'},
+  {id:'B4',g:'B',md:2,h:'Canada',a:'Qatar',date:'6/18',venue:'Vancouver'},
+  {id:'B5',g:'B',md:3,h:'Switzerland',a:'Canada',date:'6/24',venue:'Vancouver'},
+  {id:'B6',g:'B',md:3,h:'Bosnia-Herz.',a:'Qatar',date:'6/24',venue:'Seattle'},
+  // Group C
+  {id:'C1',g:'C',md:1,h:'Brazil',a:'Morocco',date:'6/13',venue:'New York/NJ'},
+  {id:'C2',g:'C',md:1,h:'Haiti',a:'Scotland',date:'6/13',venue:'Boston'},
+  {id:'C3',g:'C',md:2,h:'Scotland',a:'Morocco',date:'6/19',venue:'Boston'},
+  {id:'C4',g:'C',md:2,h:'Brazil',a:'Haiti',date:'6/19',venue:'Philadelphia'},
+  {id:'C5',g:'C',md:3,h:'Scotland',a:'Brazil',date:'6/24',venue:'Miami'},
+  {id:'C6',g:'C',md:3,h:'Morocco',a:'Haiti',date:'6/24',venue:'Atlanta'},
+  // Group D
+  {id:'D1',g:'D',md:1,h:'USA',a:'Paraguay',date:'6/12',venue:'Los Angeles'},
+  {id:'D2',g:'D',md:1,h:'Australia',a:'Türkiye',date:'6/13',venue:'Vancouver'},
+  {id:'D3',g:'D',md:2,h:'USA',a:'Australia',date:'6/19',venue:'Seattle'},
+  {id:'D4',g:'D',md:2,h:'Türkiye',a:'Paraguay',date:'6/19',venue:'San Francisco'},
+  {id:'D5',g:'D',md:3,h:'Türkiye',a:'USA',date:'6/25',venue:'Los Angeles'},
+  {id:'D6',g:'D',md:3,h:'Paraguay',a:'Australia',date:'6/25',venue:'San Francisco'},
+  // Group E
+  {id:'E1',g:'E',md:1,h:'Germany',a:'Curaçao',date:'6/14',venue:'Houston'},
+  {id:'E2',g:'E',md:1,h:'Ivory Coast',a:'Ecuador',date:'6/14',venue:'Philadelphia'},
+  {id:'E3',g:'E',md:2,h:'Germany',a:'Ivory Coast',date:'6/20',venue:'Toronto'},
+  {id:'E4',g:'E',md:2,h:'Ecuador',a:'Curaçao',date:'6/20',venue:'Houston'},
+  {id:'E5',g:'E',md:3,h:'Ecuador',a:'Germany',date:'6/25',venue:'New York/NJ'},
+  {id:'E6',g:'E',md:3,h:'Curaçao',a:'Ivory Coast',date:'6/25',venue:'Philadelphia'},
+  // Group F
+  {id:'F1',g:'F',md:1,h:'Netherlands',a:'Japan',date:'6/14',venue:'Dallas'},
+  {id:'F2',g:'F',md:1,h:'Sweden',a:'Tunisia',date:'6/14',venue:'Monterrey'},
+  {id:'F3',g:'F',md:2,h:'Netherlands',a:'Sweden',date:'6/20',venue:'Houston'},
+  {id:'F4',g:'F',md:2,h:'Tunisia',a:'Japan',date:'6/20',venue:'Monterrey'},
+  {id:'F5',g:'F',md:3,h:'Japan',a:'Sweden',date:'6/25',venue:'Dallas'},
+  {id:'F6',g:'F',md:3,h:'Tunisia',a:'Netherlands',date:'6/25',venue:'Kansas City'},
+  // Group G
+  {id:'G1',g:'G',md:1,h:'Belgium',a:'Egypt',date:'6/15',venue:'Seattle'},
+  {id:'G2',g:'G',md:1,h:'Iran',a:'New Zealand',date:'6/15',venue:'Los Angeles'},
+  {id:'G3',g:'G',md:2,h:'Belgium',a:'Iran',date:'6/21',venue:'Los Angeles'},
+  {id:'G4',g:'G',md:2,h:'New Zealand',a:'Egypt',date:'6/21',venue:'Vancouver'},
+  {id:'G5',g:'G',md:3,h:'Egypt',a:'Iran',date:'6/26',venue:'Seattle'},
+  {id:'G6',g:'G',md:3,h:'New Zealand',a:'Belgium',date:'6/26',venue:'Vancouver'},
+  // Group H
+  {id:'H1',g:'H',md:1,h:'Spain',a:'Cape Verde',date:'6/15',venue:'Atlanta'},
+  {id:'H2',g:'H',md:1,h:'Saudi Arabia',a:'Uruguay',date:'6/15',venue:'Miami'},
+  {id:'H3',g:'H',md:2,h:'Spain',a:'Saudi Arabia',date:'6/21',venue:'Atlanta'},
+  {id:'H4',g:'H',md:2,h:'Uruguay',a:'Cape Verde',date:'6/21',venue:'Miami'},
+  {id:'H5',g:'H',md:3,h:'Cape Verde',a:'Saudi Arabia',date:'6/26',venue:'Houston'},
+  {id:'H6',g:'H',md:3,h:'Uruguay',a:'Spain',date:'6/26',venue:'Guadalajara'},
+  // Group I
+  {id:'I1',g:'I',md:1,h:'France',a:'Senegal',date:'6/16',venue:'New York/NJ'},
+  {id:'I2',g:'I',md:1,h:'Iraq',a:'Norway',date:'6/16',venue:'Boston'},
+  {id:'I3',g:'I',md:2,h:'France',a:'Iraq',date:'6/22',venue:'Philadelphia'},
+  {id:'I4',g:'I',md:2,h:'Norway',a:'Senegal',date:'6/22',venue:'New York/NJ'},
+  {id:'I5',g:'I',md:3,h:'Norway',a:'France',date:'6/26',venue:'Boston'},
+  {id:'I6',g:'I',md:3,h:'Senegal',a:'Iraq',date:'6/26',venue:'Toronto'},
+  // Group J
+  {id:'J1',g:'J',md:1,h:'Argentina',a:'Algeria',date:'6/16',venue:'Kansas City'},
+  {id:'J2',g:'J',md:1,h:'Austria',a:'Jordan',date:'6/16',venue:'San Francisco'},
+  {id:'J3',g:'J',md:2,h:'Argentina',a:'Austria',date:'6/22',venue:'Dallas'},
+  {id:'J4',g:'J',md:2,h:'Jordan',a:'Algeria',date:'6/22',venue:'San Francisco'},
+  {id:'J5',g:'J',md:3,h:'Algeria',a:'Austria',date:'6/27',venue:'Kansas City'},
+  {id:'J6',g:'J',md:3,h:'Jordan',a:'Argentina',date:'6/27',venue:'Dallas'},
+  // Group K
+  {id:'K1',g:'K',md:1,h:'Portugal',a:'DR Congo',date:'6/17',venue:'Houston'},
+  {id:'K2',g:'K',md:1,h:'Uzbekistan',a:'Colombia',date:'6/17',venue:'Mexico City'},
+  {id:'K3',g:'K',md:2,h:'Portugal',a:'Uzbekistan',date:'6/23',venue:'Houston'},
+  {id:'K4',g:'K',md:2,h:'Colombia',a:'DR Congo',date:'6/23',venue:'Guadalajara'},
+  {id:'K5',g:'K',md:3,h:'Colombia',a:'Portugal',date:'6/27',venue:'Miami'},
+  {id:'K6',g:'K',md:3,h:'DR Congo',a:'Uzbekistan',date:'6/27',venue:'Atlanta'},
+  // Group L
+  {id:'L1',g:'L',md:1,h:'England',a:'Croatia',date:'6/17',venue:'Dallas'},
+  {id:'L2',g:'L',md:1,h:'Ghana',a:'Panama',date:'6/17',venue:'Toronto'},
+  {id:'L3',g:'L',md:2,h:'England',a:'Ghana',date:'6/23',venue:'Boston'},
+  {id:'L4',g:'L',md:2,h:'Panama',a:'Croatia',date:'6/23',venue:'Toronto'},
+  {id:'L5',g:'L',md:3,h:'Panama',a:'England',date:'6/27',venue:'New York/NJ'},
+  {id:'L6',g:'L',md:3,h:'Croatia',a:'Ghana',date:'6/27',venue:'Philadelphia'},
+];
+
+// Known results (pre-loaded)
+const INIT_SCORES = {
+  'A1':[2,0],'A2':[2,1],
+  'B1':[1,1],'B2':[1,1],
+  'C1':[1,1],'C2':[0,1],
+  'D1':[4,1],'D2':[2,0],
+  'E1':[7,1],'E2':[1,0],
+  'F1':[2,2],'F2':[5,1],
+  'G1':[1,1],'G2':[2,2],
+  'H1':[0,0],'H2':[1,1],
+};
+
+// Round of 32 structure
+// h/a: {pos,grp} for 1st/2nd, or {pos:3,grps:[...]} for 3rd place
+const R32 = [
+  {id:73,h:{pos:2,grp:'A'},a:{pos:2,grp:'B'},date:'6/28',venue:'Los Angeles'},
+  {id:74,h:{pos:1,grp:'E'},a:{pos:3,grps:['A','B','C','D','F']},date:'6/29',venue:'Boston'},
+  {id:75,h:{pos:1,grp:'F'},a:{pos:2,grp:'C'},date:'6/29',venue:'Guadalajara'},
+  {id:76,h:{pos:1,grp:'C'},a:{pos:2,grp:'F'},date:'6/29',venue:'Houston'},
+  {id:77,h:{pos:1,grp:'I'},a:{pos:3,grps:['C','D','F','G','H']},date:'6/30',venue:'New York/NJ'},
+  {id:78,h:{pos:2,grp:'E'},a:{pos:2,grp:'I'},date:'6/30',venue:'Dallas'},
+  {id:79,h:{pos:1,grp:'A'},a:{pos:3,grps:['C','E','F','H','I']},date:'6/30',venue:'Mexico City'},
+  {id:80,h:{pos:1,grp:'L'},a:{pos:3,grps:['E','H','I','J','K']},date:'7/1',venue:'Atlanta'},
+  {id:81,h:{pos:1,grp:'D'},a:{pos:3,grps:['B','E','F','I','J']},date:'7/1',venue:'San Francisco'},
+  {id:82,h:{pos:1,grp:'G'},a:{pos:3,grps:['A','E','H','I','J']},date:'7/1',venue:'Seattle'},
+  {id:83,h:{pos:2,grp:'K'},a:{pos:2,grp:'L'},date:'7/2',venue:'Toronto'},
+  {id:84,h:{pos:1,grp:'H'},a:{pos:2,grp:'J'},date:'7/2',venue:'Los Angeles'},
+  {id:85,h:{pos:1,grp:'B'},a:{pos:3,grps:['E','F','G','I','J']},date:'7/2',venue:'Vancouver'},
+  {id:86,h:{pos:1,grp:'J'},a:{pos:2,grp:'H'},date:'7/2',venue:'Miami'},
+  {id:87,h:{pos:1,grp:'K'},a:{pos:3,grps:['D','E','I','J','L']},date:'7/3',venue:'Kansas City'},
+  {id:88,h:{pos:2,grp:'D'},a:{pos:2,grp:'G'},date:'7/3',venue:'Dallas'},
+];
+
+// R16 → QF → SF → Final
+// src: [matchId1, matchId2] = winner of each advances
+const KO_LATER = [
+  {id:89,r:'R16',src:[73,74],date:'7/4',venue:'Boston'},
+  {id:90,r:'R16',src:[75,76],date:'7/4',venue:'Dallas'},
+  {id:91,r:'R16',src:[77,78],date:'7/5',venue:'New York/NJ'},
+  {id:92,r:'R16',src:[79,80],date:'7/5',venue:'Mexico City'},
+  {id:93,r:'R16',src:[81,82],date:'7/6',venue:'Seattle'},
+  {id:94,r:'R16',src:[83,84],date:'7/6',venue:'Los Angeles'},
+  {id:95,r:'R16',src:[85,86],date:'7/7',venue:'Miami'},
+  {id:96,r:'R16',src:[87,88],date:'7/7',venue:'Kansas City'},
+  {id:97,r:'QF',src:[89,90],date:'7/9',venue:'Los Angeles'},
+  {id:98,r:'QF',src:[91,92],date:'7/9',venue:'Dallas'},
+  {id:99,r:'QF',src:[93,94],date:'7/10',venue:'Atlanta'},
+  {id:100,r:'QF',src:[95,96],date:'7/11',venue:'New York/NJ'},
+  {id:101,r:'SF',src:[97,98],date:'7/14',venue:'Los Angeles'},
+  {id:102,r:'SF',src:[99,100],date:'7/15',venue:'New York/NJ'},
+  {id:103,r:'3P',srcL:[101,102],date:'7/18',venue:'Dallas'},
+  {id:104,r:'F',src:[101,102],date:'7/19',venue:'East Rutherford'},
+];
+
+const ROUND_NAMES = {R32:'ラウンド32',R16:'ラウンド16',QF:'準々決勝',SF:'準決勝',F:'決勝','3P':'3位決定戦'};
+
+// ─────────────────────────────────────────────────────────────────
+// SCORE STORAGE
+// ─────────────────────────────────────────────────────────────────
+function getScore(id) {
+  const s = localStorage.getItem('wc26_' + id);
+  if (s) return JSON.parse(s);
+  return INIT_SCORES[id] || null;
+}
+function setScore(id, data) { localStorage.setItem('wc26_' + id, JSON.stringify(data)); }
+function delScore(id) { localStorage.removeItem('wc26_' + id); }
+
+// ─────────────────────────────────────────────────────────────────
+// STANDINGS
+// ─────────────────────────────────────────────────────────────────
+function calcGroup(grp) {
+  const teams = GROUPS[grp];
+  const st = {};
+  teams.forEach(t => st[t] = {team:t,grp,P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0});
+  GS.filter(m => m.g === grp).forEach(m => {
+    const s = getScore(m.id);
+    if (!s) return;
+    const [hg,ag] = s;
+    st[m.h].P++; st[m.a].P++;
+    st[m.h].GF+=hg; st[m.h].GA+=ag; st[m.h].GD=st[m.h].GF-st[m.h].GA;
+    st[m.a].GF+=ag; st[m.a].GA+=hg; st[m.a].GD=st[m.a].GF-st[m.a].GA;
+    if(hg>ag){st[m.h].W++;st[m.h].Pts+=3;st[m.a].L++;}
+    else if(ag>hg){st[m.a].W++;st[m.a].Pts+=3;st[m.h].L++;}
+    else{st[m.h].D++;st[m.a].D++;st[m.h].Pts++;st[m.a].Pts++;}
+  });
+  // Sort: Pts → GD → GF → H2H (simplified) → alpha
+  return Object.values(st).sort((a,b) =>
+    b.Pts-a.Pts || b.GD-a.GD || b.GF-a.GF || a.team.localeCompare(b.team)
+  );
+}
+
+function allStandings() {
+  return Object.keys(GROUPS).map(g => ({g, rows: calcGroup(g)}));
+}
+
+function getQualifier(pos, grp) {
+  const rows = calcGroup(grp);
+  return rows[pos-1]?.team || null;
+}
+
+// 3rd place teams ranked
+function ranked3rd() {
+  return allStandings().map(({g,rows}) => ({...rows[2], grp:g}))
+    .sort((a,b) => b.Pts-a.Pts || b.GD-a.GD || b.GF-a.GF || a.team.localeCompare(b.team));
+}
+
+// Assign 3rd place teams to R32 matches (greedy by best rank)
+function assign3rd() {
+  const slots = [
+    {id:74,grps:['A','B','C','D','F']},
+    {id:77,grps:['C','D','F','G','H']},
+    {id:79,grps:['C','E','F','H','I']},
+    {id:80,grps:['E','H','I','J','K']},
+    {id:81,grps:['B','E','F','I','J']},
+    {id:82,grps:['A','E','H','I','J']},
+    {id:85,grps:['E','F','G','I','J']},
+    {id:87,grps:['D','E','I','J','L']},
+  ];
+  const best8 = ranked3rd().slice(0,8);
+  const result = {};
+  const usedSlots = new Set();
+  for(const t of best8){
+    for(const slot of slots){
+      if(!usedSlots.has(slot.id) && slot.grps.includes(t.grp)){
+        result[slot.id] = t.team;
+        usedSlots.add(slot.id);
+        break;
+      }
+    }
+  }
+  return result;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// KNOCKOUT TEAM RESOLUTION
+// ─────────────────────────────────────────────────────────────────
+function resolveR32Team(spec, matchId, side) {
+  if(!spec) return null;
+  if(spec.pos <= 2) return getQualifier(spec.pos, spec.grp);
+  // 3rd place
+  const a3 = assign3rd();
+  return a3[matchId] || null;
+}
+
+function getKOScore(id) { return getScore('ko'+id); }
+
+function getKOWinner(id) {
+  // From later rounds
+  const m = KO_LATER.find(x => x.id===id);
+  if(!m) {
+    // R32
+    const r = R32.find(x => x.id===id);
+    if(!r) return null;
+    const s = getKOScore(id);
+    if(!s) return null;
+    const home = resolveR32Team(r.h, id, 'h');
+    const away = resolveR32Team(r.a, id, 'a');
+    if(!home||!away) return null;
+    const [hg,ag,pk] = s;
+    if(hg>ag) return home;
+    if(ag>hg) return away;
+    return pk==='h'?home:pk==='a'?away:null;
+  }
+  const s = getKOScore(id);
+  if(!s) return null;
+  const {h,a} = getKOTeams(id);
+  if(!h||!a) return null;
+  const [hg,ag,pk] = s;
+  if(hg>ag) return h;
+  if(ag>hg) return a;
+  return pk==='h'?h:pk==='a'?a:null;
+}
+
+function getKOLoser(id) {
+  const m = KO_LATER.find(x => x.id===id);
+  const s = getKOScore(id);
+  if(!s) return null;
+  const {h,a} = getKOTeams(id);
+  if(!h||!a) return null;
+  const [hg,ag,pk] = s;
+  if(hg>ag) return a;
+  if(ag>hg) return h;
+  return pk==='h'?a:pk==='a'?h:null;
+}
+
+function getKOTeams(id) {
+  // R32
+  const r32 = R32.find(m=>m.id===id);
+  if(r32) return {
+    h: resolveR32Team(r32.h, id, 'h'),
+    a: resolveR32Team(r32.a, id, 'a'),
+  };
+  // Later
+  const m = KO_LATER.find(x=>x.id===id);
+  if(!m) return {h:null,a:null};
+  if(m.src) return { h:getKOWinner(m.src[0]), a:getKOWinner(m.src[1]) };
+  if(m.srcL) return { h:getKOLoser(m.srcL[0]), a:getKOLoser(m.srcL[1]) };
+  return {h:null,a:null};
+}
+
+// ─────────────────────────────────────────────────────────────────
+// RENDERING — GROUP VIEW
+// ─────────────────────────────────────────────────────────────────
+let curGroup = 'A';
+
+function showGroup(g) {
+  curGroup = g;
+  showView('group');
+  document.getElementById('group-match-hd').textContent = `グループ ${g} — 試合結果`;
+  document.getElementById('group-standing-hd').textContent = `グループ ${g} — 順位表`;
+  renderGroupMatches(g);
+  renderGroupStandings(g);
+}
+
+function renderGroupMatches(g) {
+  const matches = GS.filter(m => m.g === g);
+  let html = '';
+  let lastMd = 0;
+  matches.forEach(m => {
+    if(m.md !== lastMd){
+      lastMd = m.md;
+      html += `<div class="match-row"><div class="md-badge">第${m.md}節</div></div>`;
+    }
+    const s = getScore(m.id);
+    const hf = FLAGS[m.h]||'';
+    const af = FLAGS[m.a]||'';
+    let scoreHtml;
+    if(s !== null){
+      scoreHtml = `<div class="score-area">
+        <div class="score-box">${s[0]}</div>
+        <span class="score-dash">–</span>
+        <div class="score-box">${s[1]}</div>
+      </div>`;
+    } else {
+      scoreHtml = `<div class="score-empty">${m.date}</div>`;
+    }
+    html += `<div class="match-row" onclick="openModal('gs','${m.id}')">
+      <div class="team-home"><span>${m.h}</span><span class="flag">${hf}</span></div>
+      ${scoreHtml}
+      <div class="team-away"><span class="flag">${af}</span><span>${m.a}</span></div>
+    </div>`;
+  });
+  document.getElementById('group-matches').innerHTML = html;
+}
+
+function renderGroupStandings(g) {
+  const rows = calcGroup(g);
+  const tbody = document.getElementById('standings-body');
+  tbody.innerHTML = rows.map((r,i) => {
+    let cls = i<2 ? 'adv' : i===2 ? 'adv3' : '';
+    let mark = i<2 ? '<span class="adv-mark" title="決勝T進出"></span>' : i===2 ? '<span class="adv3-mark" title="3位比較"></span>' : '';
+    return `<tr class="${cls}">
+      <td>${i+1}</td>
+      <td><div class="team-cell">${mark}<span>${FLAGS[r.team]||''}</span> ${r.team}</div></td>
+      <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td>
+      <td>${r.GF}</td><td>${r.GA}</td>
+      <td style="color:${r.GD>0?'#4ade80':r.GD<0?'#f87171':'inherit'}">${r.GD>0?'+':''}${r.GD}</td>
+      <td class="pts">${r.Pts}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// RENDERING — THIRD PLACE
+// ─────────────────────────────────────────────────────────────────
+function renderThird() {
+  const rows = ranked3rd();
+  const tbody = document.getElementById('third-body');
+  tbody.innerHTML = rows.map((r,i) => {
+    const adv = i < 8;
+    return `<tr class="${adv?'adv-row':''}">
+      <td>${i+1}</td>
+      <td><div class="team-cell"><span>${FLAGS[r.team]||''}</span> ${r.team}</div></td>
+      <td><span class="badge badge-grp">G${r.grp}</span></td>
+      <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td>
+      <td>${r.GF}</td><td>${r.GA}</td>
+      <td style="color:${r.GD>0?'#4ade80':r.GD<0?'#f87171':'inherit'}">${r.GD>0?'+':''}${r.GD}</td>
+      <td class="pts">${r.Pts}</td>
+      <td>${adv?'<span class="badge badge-adv">進出</span>':'<span class="badge badge-out">敗退</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────
+// RENDERING — BRACKET
+// ─────────────────────────────────────────────────────────────────
+function renderBracket() {
+  const grid = document.getElementById('bracket-grid');
+
+  // Build rounds
+  const rounds = [
+    {name:'ラウンド32 (6/28–7/3)', ids:[73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88]},
+    {name:'ラウンド16 (7/4–7/7)', ids:[89,90,91,92,93,94,95,96]},
+    {name:'準々決勝 (7/9–7/11)', ids:[97,98,99,100]},
+    {name:'準決勝 (7/14–7/15)', ids:[101,102]},
+    {name:'決勝 & 3位 (7/18–7/19)', ids:[104,103]},
+  ];
+
+  grid.innerHTML = rounds.map(round => `
+    <div class="bround">
+      <div class="bround-label">${round.name}</div>
+      <div class="bround-body">${round.ids.map(id => renderBMatch(id)).join('')}</div>
+    </div>
+  `).join('');
+
+  // Click handlers
+  grid.querySelectorAll('.bmatch').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = parseInt(el.dataset.id);
+      openModal('ko', id);
+    });
+  });
+}
+
+function labelFor(spec, matchId) {
+  if(!spec) return '?';
+  if(spec.pos===1) return `1位 G${spec.grp}`;
+  if(spec.pos===2) return `2位 G${spec.grp}`;
+  return `3位 (${spec.grps.join('/')})`;
+}
+
+function renderBMatch(id) {
+  const r32 = R32.find(m => m.id===id);
+  const later = KO_LATER.find(m => m.id===id);
+  const s = getKOScore(id);
+  const {h,a} = getKOTeams(id);
+  const [hg,ag,pk] = s||[];
+
+  let hLabel = h || (r32 ? labelFor(r32.h,id) : later ? `勝M${later.src?.[0]||'?'}` : '?');
+  let aLabel = a || (r32 ? labelFor(r32.a,id) : later ? `勝M${later.src?.[1]||'?'}` : '?');
+
+  // 3rd place match: losers
+  if(later?.srcL) {
+    hLabel = h || `敗M${later.srcL[0]}`;
+    aLabel = a || `敗M${later.srcL[1]}`;
+  }
+
+  const hWon = s && (hg>ag || (hg===ag && pk==='h'));
+  const aWon = s && (ag>hg || (hg===ag && pk==='a'));
+  const matchInfo = r32||later;
+  const isThird = later?.r==='3P';
+  const roundLabel = later ? ROUND_NAMES[later.r] : 'R32';
+
+  return `<div class="bmatch${isThird?' b3rd-match':''}" data-id="${id}">
+    <div class="bmatch-info">M${id} · ${matchInfo?.date||''} · ${matchInfo?.venue||''}</div>
+    <div class="bteam${hWon?' winner':!h?' tbd':''}">
+      <span class="bf">${FLAGS[h]||''}</span>
+      <span>${hLabel}</span>
+      ${s!==null?`<span class="bs">${hg}</span>`:''}
+    </div>
+    <div class="bteam${aWon?' winner':!a?' tbd':''}">
+      <span class="bf">${FLAGS[a]||''}</span>
+      <span>${aLabel}</span>
+      ${s!==null?`<span class="bs">${ag}${pk?` <small>(PK)</small>`:''}</span>`:''}
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MODAL
+// ─────────────────────────────────────────────────────────────────
+let modalCtx = null; // {type:'gs'|'ko', id, homeTeam, awayTeam, isKO}
+let pkSide = null;
+
+function openModal(type, id) {
+  let home, away, date, title, sub;
+  const isKO = type === 'ko';
+
+  if(!isKO){
+    const m = GS.find(x => x.id===id);
+    if(!m) return;
+    home = m.h; away = m.a;
+    title = `グループ ${m.g} — 第${m.md}節`;
+    sub = `${m.date} · ${m.venue}`;
+  } else {
+    const {h,a} = getKOTeams(id);
+    home = h; away = a;
+    const r32 = R32.find(x=>x.id===id);
+    const later = KO_LATER.find(x=>x.id===id);
+    const meta = r32||later;
+    const rn = later?ROUND_NAMES[later.r]:'R32';
+    title = `M${id} · ${rn}`;
+    sub = `${meta?.date||''} · ${meta?.venue||''}`;
+    if(!home&&!away){ sub += ' (チーム未確定)'; }
+  }
+
+  modalCtx = {type, id, isKO, home, away};
+  pkSide = null;
+
+  const s = isKO ? getKOScore(id) : getScore(id);
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-sub').textContent = sub;
+  document.getElementById('modal-home-flag').textContent = FLAGS[home]||'?';
+  document.getElementById('modal-home-name').textContent = home||'TBD';
+  document.getElementById('modal-away-flag').textContent = FLAGS[away]||'?';
+  document.getElementById('modal-away-name').textContent = away||'TBD';
+  document.getElementById('modal-score-h').value = s!==null ? s[0] : '';
+  document.getElementById('modal-score-a').value = s!==null ? s[1] : '';
+
+  // PK section
+  const pkDiv = document.getElementById('modal-pk');
+  if(isKO){
+    pkDiv.classList.add('visible');
+    document.getElementById('pk-home').textContent = home||'ホーム';
+    document.getElementById('pk-away').textContent = away||'アウェイ';
+    if(s?.[2]){ pkSide = s[2]; updatePKBtns(); }
+    else { document.getElementById('pk-home').classList.remove('selected'); document.getElementById('pk-away').classList.remove('selected'); }
+  } else {
+    pkDiv.classList.remove('visible');
+  }
+
+  // Show/hide PK based on scores
+  document.getElementById('modal-score-h').addEventListener('input', checkPKVisibility);
+  document.getElementById('modal-score-a').addEventListener('input', checkPKVisibility);
+  checkPKVisibility();
+
+  document.getElementById('modal-bg').classList.add('open');
+  document.getElementById('modal-score-h').focus();
+}
+
+function checkPKVisibility() {
+  if(!modalCtx?.isKO) return;
+  const h = document.getElementById('modal-score-h').value;
+  const a = document.getElementById('modal-score-a').value;
+  const pkDiv = document.getElementById('modal-pk');
+  if(h!=='' && a!=='' && parseInt(h)===parseInt(a)){
+    pkDiv.classList.add('visible');
+  }
+}
+
+function selectPK(side) {
+  pkSide = side;
+  updatePKBtns();
+}
+function updatePKBtns() {
+  document.getElementById('pk-home').classList.toggle('selected', pkSide==='h');
+  document.getElementById('pk-away').classList.toggle('selected', pkSide==='a');
+}
+
+function saveModal() {
+  if(!modalCtx) return;
+  const hv = document.getElementById('modal-score-h').value;
+  const av = document.getElementById('modal-score-a').value;
+  if(hv===''||av==='') return;
+  const hg = parseInt(hv), ag = parseInt(av);
+  if(isNaN(hg)||isNaN(ag)||hg<0||ag<0) return;
+  const data = modalCtx.isKO && hg===ag ? [hg,ag,pkSide] : [hg,ag];
+  if(modalCtx.isKO) setScore('ko'+modalCtx.id, data);
+  else setScore(modalCtx.id, data);
+  closeModal();
+  refreshAll();
+}
+
+function clearModal() {
+  if(!modalCtx) return;
+  if(modalCtx.isKO) delScore('ko'+modalCtx.id);
+  else delScore(modalCtx.id);
+  closeModal();
+  refreshAll();
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+  modalCtx = null;
+}
+
+document.getElementById('modal-bg').addEventListener('click', e => {
+  if(e.target === document.getElementById('modal-bg')) closeModal();
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// ─────────────────────────────────────────────────────────────────
+// VIEW SWITCHING
+// ─────────────────────────────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+
+  if(name === 'group'){
+    document.getElementById('view-group').classList.add('active');
+    document.querySelector(`[data-tab="${curGroup}"]`).classList.add('active');
+  } else if(name === 'third'){
+    document.getElementById('view-third').classList.add('active');
+    document.querySelector('[data-tab="third"]').classList.add('active');
+    renderThird();
+  } else if(name === 'bracket'){
+    document.getElementById('view-bracket').classList.add('active');
+    document.querySelector('[data-tab="bracket"]').classList.add('active');
+    renderBracket();
+  }
+}
+
+function refreshAll() {
+  const current = document.querySelector('.view.active');
+  if(!current) return;
+  if(current.id === 'view-group'){ renderGroupMatches(curGroup); renderGroupStandings(curGroup); }
+  else if(current.id === 'view-third') renderThird();
+  else if(current.id === 'view-bracket') renderBracket();
+}
+
+// ─────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────
+showGroup('A');
+</script>
+</body>
+</html>
